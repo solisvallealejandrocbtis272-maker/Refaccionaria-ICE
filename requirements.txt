@@ -1,3 +1,7 @@
-Flask>=3.1,<3.2
-pymongo>=4.10,<5
-gunicorn>=23,<24; platform_system != "Windows"
+Flask==3.1.0
+pymongo==4.11.1
+python-dotenv==1.0.1
+gunicorn==23.0.0
+qrcode[pil]==8.0
+certifi==2025.1.31
+Werkzeug==3.1.3

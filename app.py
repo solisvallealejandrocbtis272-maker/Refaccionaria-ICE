@@ -29,7 +29,7 @@ mongo_uri = os.environ.get("MONGO_URI")
 if not mongo_uri:
     if os.environ.get("RENDER"):
         raise RuntimeError("Configura la variable de entorno MONGO_URI en Render.")
-    # Pega aquí tu URI de MongoDB Atlas para pruebas locales si no usas archivo .env
+    # URI de respaldo solo para desarrollo local
     mongo_uri = "mongodb+srv://gekkos:22042506102008@buffalos.ybktt6y.mongodb.net/"
 
 cliente = MongoClient(
@@ -117,7 +117,6 @@ def liberar_reservas_vencidas():
                                 session=mongo_session,
                             )
             except PyMongoError:
-                # Respaldo si el entorno local no soporta transacciones
                 eliminada = reservas.find_one_and_delete(
                     {"_id": candidata["_id"], "estado": "activa"}
                 )
@@ -179,7 +178,6 @@ def reservar_unidad(producto_id, reserva_id):
                 )
         return True
     except PyMongoError:
-        # Ejecución atómica sin sesión multi-documento (fallback)
         producto = piezas.find_one_and_update(
             filtro_disponibilidad,
             {"$inc": {"reservadas": 1}},
@@ -686,4 +684,5 @@ def ayuda():
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=False)
+    puerto = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=puerto, debug=False)
