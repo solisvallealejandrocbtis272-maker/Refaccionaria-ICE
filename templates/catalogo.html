@@ -48,6 +48,9 @@
                     <div class="product-compatibility">
                         Compatibilidad: {{ pieza.modelo|default('Universal') }} {{ pieza.anio|default('') }}
                     </div>
+                    <div style="font-size: 0.8rem; color: #4b5563; margin-bottom: 4px;">
+                        Estado: <strong>{{ pieza.estado|default('Disponible') }}</strong>
+                    </div>
                     <div style="font-size: 0.8rem; color: #4b5563; margin-bottom: 8px;">
                         Disponibles: <strong>{{ pieza.disponibles }}</strong>
                     </div>
@@ -55,9 +58,9 @@
 
                 <div>
                     <div class="product-price">${{ "%.2f"|format(pieza.precio | float) if pieza.precio is defined and pieza.precio else "0.00" }} MXN</div>
-                    
+
                     <div class="d-grid">
-                        {% if pieza.disponibles > 0 %}
+                        {% if pieza.disponibles > 0 and pieza.estado|default('Disponible') == 'Disponible' %}
                             <form method="post" action="{{ url_for('agregar_al_carrito', producto_id=pieza._id) }}" style="flex: 1; display: flex;">
                                 <button type="submit" class="btn-add-cart">
                                     Agregar 🛒
@@ -65,13 +68,29 @@
                             </form>
                         {% else %}
                             <button type="button" class="btn-add-cart" disabled style="background-color: #9ca3af; cursor: not-allowed; flex: 1;">
-                                Sin disponibilidad temporal
+                                No disponible
                             </button>
                         {% endif %}
                         <a href="{{ url_for('detalle_producto', id=pieza._id) }}" class="btn-view-details">
                             Detalles
                         </a>
                     </div>
+
+                    <!-- Código QR hacia la ficha pública del producto -->
+                    {% if pieza.enlace_qr %}
+                    <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid #e5e7eb; display: flex; align-items: center; gap: 10px;">
+                        <img src="{{ pieza.enlace_qr }}" alt="QR de {{ pieza.nombre }}" width="76" height="76" style="border-radius: 6px; border: 1px solid #d1d5db; background: #fff; padding: 2px; flex-shrink: 0;">
+                        <div style="font-size: 0.78rem; color: #4b5563; line-height: 1.35;">
+                            <strong style="display: block; color: #111827;">QR de disponibilidad</strong>
+                            <span>Escanear alterna su estado en BD.</span>
+                            {% if pieza.enlace_ficha %}
+                            <div>
+                                <a href="{{ pieza.enlace_ficha }}" target="_blank" style="font-weight: 600; text-decoration: underline;">Ver ficha</a>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
                 </div>
             </div>
             {% else %}

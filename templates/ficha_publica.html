@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ pieza.nombre }} - Refaccionaria Chapala{% endblock %}
+
+{% block contenido %}
+<section class="card" style="max-width: 760px; margin: 20px auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+        <span class="badge">FICHA PÚBLICA · REFACCIONARIA CHAPALA</span>
+        <strong>Estado actual: {{ pieza.estado }}</strong>
+    </div>
+
+    {% if pieza.cambio_por_qr %}
+    <div style="margin: 12px 0; padding: 10px 14px; border-radius: 6px; background: #eef2ff; border: 1px solid #c7d2fe; font-size: 0.9rem;">
+        Disponibilidad actualizada al escanear el QR: <strong>{{ pieza.estado }}</strong>
+    </div>
+    {% endif %}
+
+    <h1 style="margin-top: 12px;">{{ pieza.nombre }}</h1>
+    <p class="product-compatibility">
+        {{ pieza.marca or 'General' }} · {{ pieza.modelo or '' }} {{ pieza.anio or '' }} · {{ pieza.categoria or 'Refacción' }}
+    </p>
+
+    {% if pieza.imagen %}
+    <div class="product-img-wrapper" style="height: 220px; margin: 16px 0;">
+        <img src="{{ pieza.imagen }}" alt="{{ pieza.nombre }}">
+    </div>
+    {% endif %}
+
+    <p style="margin-bottom: 14px;">{{ pieza.descripcion }}</p>
+    <p class="product-price">${{ "%.2f"|format(pieza.precio|default(0)) }} MXN</p>
+    <p class="product-stock">
+        <strong>Unidades disponibles:</strong> {{ pieza.disponibles }}
+    </p>
+
+    <div style="display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border-color);">
+        <img src="{{ pieza.enlace_qr }}" alt="QR de {{ pieza.nombre }}" width="160" height="160">
+        <div>
+            <strong>Escanea para alternar disponibilidad</strong>
+            <p style="font-size: 0.85rem; color: var(--gray-text); margin: 6px 0;">
+                Enlace de ficha: <a href="{{ pieza.enlace_ficha }}">{{ pieza.enlace_ficha }}</a>
+            </p>
+            {% if pieza.disponibles > 0 and pieza.estado == 'Disponible' %}
+            <form method="post" action="{{ url_for('agregar_al_carrito', producto_id=pieza._id) }}">
+                <button type="submit" class="btn btn-primary-custom">Reservar unidad (5 min)</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <div style="margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+        <a href="{{ url_for('catalogo') }}" class="btn btn-secondary-custom">Volver al catálogo</a>
+    </div>
+</section>
+{% endblock %}
